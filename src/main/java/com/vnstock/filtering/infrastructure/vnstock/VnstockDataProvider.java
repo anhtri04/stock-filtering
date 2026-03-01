@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -32,18 +32,14 @@ public class VnstockDataProvider {
     }
     
     public List<String> getSymbolsByExchange(String exchange) {
-        return client.listing().getSymbolsByExchange(exchange);
+        return client.listing().getAllSymbols().stream()
+            .filter(s -> exchange.equalsIgnoreCase(s.exchange()))
+            .map(StockSymbol::symbol)
+            .toList();
     }
     
     public List<String> getSymbolsByGroup(String group) {
         return client.listing().getSymbolsByGroup(group);
-    }
-    
-    public List<String> getSymbolsByIndustry(String industry) {
-        return client.listing().getAllSymbols().stream()
-            .filter(s -> industry.equalsIgnoreCase(s.industry()))
-            .map(StockSymbol::symbol)
-            .toList();
     }
     
     public StockData fetchStockData(String symbol, int days) {
@@ -60,11 +56,11 @@ public class VnstockDataProvider {
             
             List<OHLCV> ohlcvList = history.stream()
                 .map(h -> new OHLCV(
-                    h.time(),
-                    BigDecimal.valueOf(h.open()),
-                    BigDecimal.valueOf(h.high()),
-                    BigDecimal.valueOf(h.low()),
-                    BigDecimal.valueOf(h.close()),
+                    h.time().toLocalDate(),
+                    h.open(),
+                    h.high(),
+                    h.low(),
+                    h.close(),
                     h.volume()
                 ))
                 .toList();

@@ -118,7 +118,7 @@ public class StockFilteringService {
             case SYMBOL_LIST -> config.symbols();
             case BY_EXCHANGE -> dataProvider.getSymbolsByExchange(config.exchange());
             case BY_GROUP -> dataProvider.getSymbolsByGroup(config.group());
-            case BY_INDUSTRY -> dataProvider.getSymbolsByIndustry(config.industry());
+            case BY_INDUSTRY -> List.of();
         };
     }
     
