@@ -33,6 +33,14 @@ public class EmailService {
     @Async
     public void sendFilteringResults(List<StockResult> bottomReversalStocks,
                                       List<StockResult> highBreakoutStocks) {
+        // Skip email if not configured (for testing)
+        if (appConfig.getEmailRecipient() == null || appConfig.getEmailRecipient().isEmpty() ||
+            appConfig.getEmailRecipient().contains("example.com")) {
+            logger.warn("Email skipped: No valid recipient configured. Filtering completed with {} bottom reversal and {} high breakout stocks",
+                bottomReversalStocks.size(), highBreakoutStocks.size());
+            return;
+        }
+        
         try {
             Context context = new Context();
             context.setVariable("scanDate", java.time.LocalDate.now());
@@ -52,7 +60,8 @@ public class EmailService {
             mailSender.send(message);
             logger.info("Email sent successfully to {}", appConfig.getEmailRecipient());
         } catch (MessagingException e) {
-            logger.error("Failed to send email", e);
+            logger.error("Failed to send email. Filtering completed with {} bottom reversal and {} high breakout stocks",
+                bottomReversalStocks.size(), highBreakoutStocks.size(), e);
         }
     }
 }
