@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Filtering Service</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <h1 class="mb-4">Stock Filtering Service</h1>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Manual Filter</h5>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary mb-2" onclick="runFilter('all')">Filter All Symbols</button>
+                        <button class="btn btn-primary mb-2" onclick="runFilter('run-and-email')">Run & Send Email</button>
+                        
+                        <hr>
+                        
+                        <h6>Filter by Group:</h6>
+                        <div class="btn-group mb-3">
+                            <button class="btn btn-outline-secondary" onclick="runFilter('group/VN30')">VN30</button>
+                            <button class="btn btn-outline-secondary" onclick="runFilter('group/HNX')">HNX</button>
+                            <button class="btn btn-outline-secondary" onclick="runFilter('group/UPCOM')">UPCOM</button>
+                        </div>
+                        
+                        <h6>Filter by Exchange:</h6>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-secondary" onclick="runFilter('exchange/HOSE')">HOSE</button>
+                            <button class="btn btn-outline-secondary" onclick="runFilter('exchange/HNX')">HNX</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="status" class="alert alert-info">
+                            Ready to filter
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        async function runFilter(endpoint) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = 'alert alert-warning';
+            statusDiv.textContent = 'Filtering in progress...';
+            
+            try {
+                const response = await fetch(`/api/filter/${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await response.json();
+                
+                statusDiv.className = 'alert alert-success';
+                statusDiv.innerHTML = `
+                    <strong>Filtering Complete!</strong><br>
+                    Bottom Reversal: ${data.bottomReversalCount} stocks<br>
+                    High Breakout: ${data.highBreakoutCount} stocks
+                `;
+            } catch (error) {
+                statusDiv.className = 'alert alert-danger';
+                statusDiv.textContent = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
