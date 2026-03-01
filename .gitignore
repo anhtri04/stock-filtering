@@ -92,3 +92,6 @@ dependency-check-report.*
 # Misc
 *.orig
 *.rej
+
+# Skill directory
+dr-jskill/
