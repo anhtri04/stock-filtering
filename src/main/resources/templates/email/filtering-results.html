@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Stock Filtering Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; }
+        h1 { color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+        h2 { color: #007bff; margin-top: 30px; }
+        .stock-item { margin: 15px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .stock-symbol { font-size: 18px; font-weight: bold; color: #007bff; }
+        .stock-info { margin-top: 10px; color: #666; }
+        .chart-links { margin-top: 10px; }
+        .chart-links a { 
+            display: inline-block; 
+            margin-right: 10px; 
+            padding: 5px 10px; 
+            background: #007bff; 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 3px;
+        }
+        .empty { color: #999; font-style: italic; }
+        .header { background: #007bff; color: white; padding: 10px; margin: -20px -20px 20px -20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Stock Filtering Results</h1>
+            <p>Scan Date: <span th:text="${scanDate}"></span></p>
+        </div>
+        
+        <h2>Strategy 1: Bottom Reversal (V-Shape)</h2>
+        <div th:if="${#lists.isEmpty(bottomReversalStocks)}" class="empty">
+            No stocks matched this strategy today.
+        </div>
+        <div th:each="stock : ${bottomReversalStocks}" class="stock-item">
+            <div class="stock-symbol" th:text="${stock.symbol}"></div>
+            <div class="stock-info">
+                <div>Volume (3-day): <span th:text="${#numbers.formatDecimal(stock.totalVolume3Days, 0, 'COMMA', 0, 'POINT')}"></span></div>
+            </div>
+            <div class="chart-links">
+                <a th:href="${baseUrl + '/charts/' + stock.symbol + '?timeframe=daily'}" target="_blank">Daily Chart</a>
+                <a th:href="${baseUrl + '/charts/' + stock.symbol + '?timeframe=weekly'}" target="_blank">Weekly Chart</a>
+            </div>
+        </div>
+        
+        <h2>Strategy 2: 52-Week High Breakout</h2>
+        <div th:if="${#lists.isEmpty(highBreakoutStocks)}" class="empty">
+            No stocks matched this strategy today.
+        </div>
+        <div th:each="stock : ${highBreakoutStocks}" class="stock-item">
+            <div class="stock-symbol" th:text="${stock.symbol}"></div>
+            <div class="stock-info">
+                <div>Volume (3-day): <span th:text="${#numbers.formatDecimal(stock.totalVolume3Days, 0, 'COMMA', 0, 'POINT')}"></span></div>
+            </div>
+            <div class="chart-links">
+                <a th:href="${baseUrl + '/charts/' + stock.symbol + '?timeframe=daily'}" target="_blank">Daily Chart</a>
+                <a th:href="${baseUrl + '/charts/' + stock.symbol + '?timeframe=weekly'}" target="_blank">Weekly Chart</a>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #999; font-size: 12px;">
+            <p>This is an automated email from Stock Filtering Service. Please do not reply.</p>
+        </div>
+    </div>
+</body>
+</html>
