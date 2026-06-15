@@ -46,7 +46,7 @@
 		<dependency>
 			<groupId>io.github.anhtri04</groupId>
 			<artifactId>vnstock-java-kbs</artifactId>
-			<version>1.0.0</version>
+			<version>1.0.3</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
